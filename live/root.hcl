@@ -43,24 +43,16 @@ remote_state {
   }
 }
 
-# Generate the provider block for every unit. allowed_account_ids makes a run
+# Generate the AWS provider for every unit. allowed_account_ids makes a run
 # fail if the current credentials point at the wrong AWS account.
 generate "provider" {
   path      = "provider.tf"
   if_exists = "overwrite_terragrunt"
 
+  # Only the provider block is generated. Version constraints live in each
+  # module's versions.tf; a second required_providers block here would make
+  # tofu init fail with "Duplicate required providers configuration".
   contents = <<EOF_PROVIDER
-terraform {
-  required_version = ">= 1.13.0"
-
-  required_providers {
-    aws = {
-      source  = "hashicorp/aws"
-      version = "~> 6.0"
-    }
-  }
-}
-
 provider "aws" {
   region              = "${local.aws_region}"
   allowed_account_ids = ["${local.account_id}"]
