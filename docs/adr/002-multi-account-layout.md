@@ -6,7 +6,7 @@ Accepted for the target architecture.
 
 ## Context
 
-A Lead Platform Architect project should demonstrate isolation beyond naming conventions. Separate AWS accounts provide stronger administrative, billing, quota, and security boundaries than placing all environments in one account.
+Environments need isolation beyond naming conventions. Separate AWS accounts provide stronger administrative, billing, quota, and security boundaries than placing all environments in one account.
 
 ## Decision
 

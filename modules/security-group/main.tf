@@ -1,3 +1,5 @@
+# Locked-down default: no inbound rules, outbound HTTPS only.
+# Callers add specific ingress rules as needed.
 resource "aws_security_group" "this" {
   name        = var.name
   description = var.description

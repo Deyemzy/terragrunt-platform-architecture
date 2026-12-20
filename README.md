@@ -1,6 +1,6 @@
 # Terragrunt Platform Architecture Lab
 
-A production-style AWS infrastructure project designed to demonstrate Lead Platform Architect patterns with Terragrunt and OpenTofu.
+A production-style AWS infrastructure project built with Terragrunt and OpenTofu, covering multi-environment layout, isolated state, and account guardrails.
 
 ## What this project demonstrates
 
@@ -202,16 +202,6 @@ Do not enable expensive platform components simply to prove that Terragrunt work
 - Transit Gateway
 - Cross-account Route 53 and DNS patterns
 
-## Lead Platform Architect talking points
-
-This repository is intentionally structured around architectural concerns rather than just resource creation:
-
-1. **Blast radius**: each Terragrunt unit has independent state.
-2. **Environment parity**: DEV and PROD use the same modules with different inputs.
-3. **Fail-safe account targeting**: provider configuration restricts the expected account ID.
-4. **Dependency management**: downstream units consume network outputs explicitly.
-5. **Cost governance**: expensive network features are opt-in in the learning environment.
-6. **Promotion model**: infrastructure modules remain stable while environment configuration changes independently.
-7. **Operational readiness**: architecture decisions and runbooks live with the code.
+## Further reading
 
 See `docs/architecture.md` for the detailed design.

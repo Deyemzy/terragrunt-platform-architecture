@@ -1,4 +1,9 @@
+# Two-tier VPC: public subnets behind an internet gateway, private subnets with
+# an optional single NAT Gateway.
+
 locals {
+  # Carve /24s out of the VPC CIDR: public subnets use indexes 0..n,
+  # private subnets start at 10 to leave room for more public subnets later.
   public_subnets = {
     for index, az in var.availability_zones : az => cidrsubnet(var.cidr_block, 8, index)
   }
@@ -26,6 +31,7 @@ resource "aws_internet_gateway" "this" {
   }
 }
 
+# Public subnets do not hand out public IPs automatically; resources must ask for one.
 resource "aws_subnet" "public" {
   for_each = local.public_subnets
 
@@ -53,6 +59,7 @@ resource "aws_subnet" "private" {
   }
 }
 
+# One shared route table for all public subnets.
 resource "aws_route_table" "public" {
   vpc_id = aws_vpc.this.id
 
@@ -74,6 +81,7 @@ resource "aws_route_table_association" "public" {
   route_table_id = aws_route_table.public.id
 }
 
+# One route table per private subnet, so each AZ can get its own NAT route later.
 resource "aws_route_table" "private" {
   for_each = aws_subnet.private
 
@@ -91,6 +99,8 @@ resource "aws_route_table_association" "private" {
   route_table_id = aws_route_table.private[each.key].id
 }
 
+# NAT is optional and limited to one gateway to keep cost down. This is not
+# highly available: losing that AZ cuts outbound access for all private subnets.
 resource "aws_eip" "nat" {
   count = var.enable_nat_gateway ? 1 : 0
 
@@ -114,6 +124,7 @@ resource "aws_nat_gateway" "this" {
   }
 }
 
+# Default route for private subnets, only when NAT is enabled.
 resource "aws_route" "private_internet" {
   for_each = var.enable_nat_gateway ? aws_route_table.private : {}
 

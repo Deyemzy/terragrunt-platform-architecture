@@ -1,3 +1,4 @@
+# Offline validation on every PR and push to main. No AWS credentials are used.
 name: Validate Infrastructure
 
 on:
@@ -21,6 +22,7 @@ jobs:
         with:
           tofu_version: 1.13.12
 
+      # Pin Terragrunt to the version in .tool-versions.
       - name: Install Terragrunt
         shell: bash
         run: |

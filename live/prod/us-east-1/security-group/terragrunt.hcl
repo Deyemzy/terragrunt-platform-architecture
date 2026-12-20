@@ -1,16 +1,19 @@
+# Default workload security group, placed in the VPC created by ../network.
+
 include "root" {
   path = find_in_parent_folders("root.hcl")
 }
 
 locals {
-  env_cfg      = read_terragrunt_config(find_in_parent_folders("env.hcl"))
-  environment  = local.env_cfg.locals.environment
+  env_cfg     = read_terragrunt_config(find_in_parent_folders("env.hcl"))
+  environment = local.env_cfg.locals.environment
 }
 
 terraform {
   source = "${get_path_to_repo_root()}//modules/security-group"
 }
 
+# Mock outputs let validate and plan run before the network unit exists.
 dependency "network" {
   config_path = "../network"
 

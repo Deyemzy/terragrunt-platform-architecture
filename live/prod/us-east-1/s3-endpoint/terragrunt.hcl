@@ -1,3 +1,5 @@
+# S3 gateway endpoint so private subnets reach S3 without a NAT Gateway.
+
 include "root" {
   path = find_in_parent_folders("root.hcl")
 }
@@ -6,6 +8,7 @@ terraform {
   source = "${get_path_to_repo_root()}//modules/vpc-endpoints"
 }
 
+# Mock outputs let validate and plan run before the network unit exists.
 dependency "network" {
   config_path = "../network"
 
