@@ -12,5 +12,8 @@ tofu fmt -check -recursive modules
 echo "==> Checking Terragrunt HCL formatting"
 terragrunt hcl fmt --check
 
+echo "==> Validating Terragrunt HCL"
+terragrunt hcl validate
+
 echo "==> Validating modules"
 "$repo_root/scripts/validate-modules.sh"

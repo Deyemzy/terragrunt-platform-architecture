@@ -11,7 +11,7 @@ locals {
 }
 
 terraform {
-  source = "${get_repo_root()}/modules/network"
+  source = "${get_path_to_repo_root()}//modules/network"
 }
 
 inputs = {

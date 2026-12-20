@@ -8,7 +8,7 @@ locals {
 }
 
 terraform {
-  source = "${get_repo_root()}/modules/security-group"
+  source = "${get_path_to_repo_root()}//modules/security-group"
 }
 
 dependency "network" {

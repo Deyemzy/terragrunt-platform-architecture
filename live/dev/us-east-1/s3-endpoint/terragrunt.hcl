@@ -3,7 +3,7 @@ include "root" {
 }
 
 terraform {
-  source = "${get_repo_root()}/modules/vpc-endpoints"
+  source = "${get_path_to_repo_root()}//modules/vpc-endpoints"
 }
 
 dependency "network" {
