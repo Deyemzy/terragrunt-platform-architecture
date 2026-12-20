@@ -4,13 +4,16 @@ include "root" {
   path = find_in_parent_folders("root.hcl")
 }
 
-# Pull the CIDR and NAT setting from env.hcl so dev and prod share this file shape.
+# CIDR and NAT come from env.hcl and AZs from region.hcl, so per-location
+# settings live in those files, not here.
 locals {
-  env_cfg = read_terragrunt_config(find_in_parent_folders("env.hcl"))
+  env_cfg    = read_terragrunt_config(find_in_parent_folders("env.hcl"))
+  region_cfg = read_terragrunt_config(find_in_parent_folders("region.hcl"))
 
   environment        = local.env_cfg.locals.environment
   vpc_cidr           = local.env_cfg.locals.vpc_cidr
   enable_nat_gateway = local.env_cfg.locals.enable_nat_gateway
+  availability_zones = local.region_cfg.locals.availability_zones
 }
 
 # The double slash tells Terragrunt to copy the whole repo, so module paths keep working.
@@ -21,6 +24,6 @@ terraform {
 inputs = {
   name               = "platform-${local.environment}"
   cidr_block         = local.vpc_cidr
-  availability_zones = ["us-east-1a", "us-east-1b"]
+  availability_zones = local.availability_zones
   enable_nat_gateway = local.enable_nat_gateway
 }
