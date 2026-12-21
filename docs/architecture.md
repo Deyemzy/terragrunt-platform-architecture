@@ -8,7 +8,7 @@ Build a reusable AWS infrastructure platform where environments share implementa
 
 ### 1. Small state boundaries
 
-The network, security group, and VPC endpoint are separate Terragrunt units. This reduces the number of unrelated resources affected by any single state operation.
+The network, security group, VPC endpoint, and flow logs are separate Terragrunt units. This reduces the number of unrelated resources affected by any single state operation.
 
 ### 2. Configuration inheritance
 
@@ -49,6 +49,7 @@ One state object per Terragrunt unit:
 dev/us-east-1/network/tofu.tfstate
 dev/us-east-1/security-group/tofu.tfstate
 dev/us-east-1/s3-endpoint/tofu.tfstate
+dev/us-east-1/flow-logs/tofu.tfstate
 ```
 
 Production follows the same convention in its own account.
@@ -59,9 +60,21 @@ Production follows the same convention in its own account.
 flowchart LR
   N[network] --> SG[security-group]
   N --> S3[S3 gateway endpoint]
+  N --> FL[VPC flow logs]
 ```
 
-`network` must be applied first. Once it completes, the two dependent units can be scheduled independently.
+`network` must be applied first. Once it completes, the three dependent units can be scheduled independently.
+
+## VPC flow logs
+
+Each environment records all VPC traffic (accepted and rejected) to its own S3 bucket, `platform-<env>-flow-logs-<account-id>`. The bucket is private, encrypted, HTTPS-only, and writable only by the AWS log delivery service for this account. Logs are written in hourly, Hive-style folders so they can be queried with Athena later.
+
+| Setting | dev | prod |
+|---|---|---|
+| Retention | 30 days | 90 days |
+| `force_destroy` | true | false |
+
+Both settings live in `env.hcl`.
 
 ## Future target architecture
 

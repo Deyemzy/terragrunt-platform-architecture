@@ -36,10 +36,12 @@ flowchart TD
   DEV --> DNET[network]
   DNET --> DSG[security-group]
   DNET --> DEP[s3-endpoint]
+  DNET --> DFL[flow-logs]
 
   PROD --> PNET[network]
   PNET --> PSG[security-group]
   PNET --> PEP[s3-endpoint]
+  PNET --> PFL[flow-logs]
 ```
 
 Each box under an environment is an independently managed Terragrunt unit with its own state key.
@@ -50,6 +52,7 @@ Each box under an environment is an independently managed Terragrunt unit with i
 .
 ├── modules/
 │   ├── network/
+│   ├── flow-logs/
 │   ├── security-group/
 │   └── vpc-endpoints/
 ├── live/
@@ -61,7 +64,8 @@ Each box under an environment is an independently managed Terragrunt unit with i
 │   │       ├── region.hcl
 │   │       ├── network/
 │   │       ├── security-group/
-│   │       └── s3-endpoint/
+│   │       ├── s3-endpoint/
+│   │       └── flow-logs/
 │   └── prod/
 │       └── ...
 ├── docs/
@@ -143,10 +147,11 @@ Expected order:
 ```text
 network
 ├── security-group
-└── s3-endpoint
+├── s3-endpoint
+└── flow-logs
 ```
 
-The two downstream units can run after the network outputs exist.
+The three downstream units can run after the network outputs exist.
 
 ## Cost posture
 
